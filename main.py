@@ -1,12 +1,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from routes import match, numerology, partner_recommendation
+from fastapi.responses import FileResponse
+from routes import match, numerology, partner_recommendation, combined
+from services.numerology_service import init_db
+
+# Initialize database on startup
+init_db()
 
 app = FastAPI(
-    title="Astrology Match & Numerology API",
-    description="API for Match Compatibility and Numerology Calculations",
-    version="1.0.0"
+    title="Astrology Match & Numerology API - Combined Version",
+    description="Static HTML frontend with combined API endpoint",
+    version="2.0.0"
 )
 
 # CORS
@@ -22,22 +27,14 @@ app.add_middleware(
 app.include_router(match.router)
 app.include_router(numerology.router)
 app.include_router(partner_recommendation.router)
+app.include_router(combined.router)
 
 # Static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-
 @app.get("/")
-async def root():
-    return {
-        "message": "Welcome to Astrology Match & Numerology API",
-        "endpoints": {
-            "match_check": "POST /api/match-check",
-            "numerology": "POST /api/numerology",
-            "partner_recommendation": "POST /api/partner-recommendation"
-        }
-    }
-
+async def serve_frontend():
+    return FileResponse("static/index.html")
 
 @app.get("/health")
 async def health_check():

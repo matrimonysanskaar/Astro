@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Tuple
+from utils.date_utils import normalize_date_wrapper
 
 
 # Zodiac signs with their date ranges and elements
@@ -28,19 +29,27 @@ ELEMENT_COMPATIBILITY = {
 
 
 def get_zodiac_sign(month: int, day: int) -> str:
-    """Get zodiac sign based on month and day"""
+    """Get zodiac sign based on month and day - handles all date ranges correctly"""
     for sign, info in ZODIAC_SIGNS.items():
         start_month, start_day = info["start"]
         end_month, end_day = info["end"]
         
+        # Handle year-spanning signs (Capricorn)
         if sign == "Capricorn":
-            # Capricorn spans across year boundary
             if (month == 12 and day >= start_day) or (month == 1 and day <= end_day):
                 return sign
-        else:
-            if (month == start_month and day >= start_day) or (month == end_month and day <= end_day):
+        # Handle signs within single year
+        elif start_month == end_month:
+            # Rare case - theoretically none, but defensive
+            if month == start_month and start_day <= day <= end_day:
                 return sign
-    return "Capricorn"  # Default fallback
+        # Standard month-spanning signs (most signs)
+        else:
+            if start_month <= month < end_month or \
+               (month == start_month and day >= start_day) or \
+               (month == end_month and day <= end_day):
+                return sign
+    return "Pisces"  # Better default fallback (end of cycle)
 
 
 def get_zodiac_element(sign: str) -> str:
@@ -77,18 +86,13 @@ def calculate_zodiac_compatibility(sign1: str, sign2: str) -> int:
 
 
 def parse_date(date_str: str) -> Tuple[int, int, int]:
-    """Parse date string in YYYY-MM-DD or DD-MM-YYYY format"""
+    """Parse date string to year, month, day - robust error handling"""
+    normalized = normalize_date_wrapper(date_str)
     try:
-        # Try YYYY-MM-DD format first
-        date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+        date_obj = datetime.strptime(normalized, "%Y-%m-%d")
         return date_obj.year, date_obj.month, date_obj.day
     except ValueError:
-        try:
-            # Try DD-MM-YYYY format
-            date_obj = datetime.strptime(date_str, "%d-%m-%Y")
-            return date_obj.year, date_obj.month, date_obj.day
-        except ValueError:
-            raise ValueError(f"Invalid date format: {date_str}. Use YYYY-MM-DD or DD-MM-YYYY")
+        raise ValueError(f"Invalid date format '{date_str}' -> normalized '{normalized}'. Expected YYYY-MM-DD.")
 
 
 def parse_time(time_str: str) -> Tuple[int, int]:

@@ -4,27 +4,348 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Astrology Match & Numerology</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
-        /* [ALL STYLES SAME AS BEFORE - full copy] */
         :root {
-            --primary-color: #6366f1;
-            --secondary-color: #8b5cf6;
-            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary: #6b46c1;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success: #10b981;
+            --danger: #ef4444;
         }
-        
-        /* ... full styles ... */
-        /* [OMIT for brevity in thinking, but FULL in actual] */
+        body { 
+            background: var(--gradient); 
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+        .hero-section { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 4rem;
+        }
+        .input-card { 
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .partner-section { 
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .partner-header { 
+            background: var(--gradient);
+            color: white;
+            padding: 1.5rem 2rem;
+            margin: 0;
+        }
+        .score-circle { 
+            width: 140px; 
+            height: 140px; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+        .excellent { background: linear-gradient(135deg, var(--success), #059669); color: white; }
+        .good { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .average { background: linear-gradient(135deg, #6b7280, #4b5563); color: white; }
+
+        .recommendation-item { 
+            background: #f8fafc; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 16px; 
+            padding: 1.5rem; 
+            text-align: center; 
+            transition: all 0.3s;
+        }
+        .recommendation-item:hover { 
+            transform: translateY(-4px); 
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(99,102,241,0.2);
+        }
+        .rec-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .rec-inline {
+            flex: 0 0 auto;
+            min-width: 180px;
+            padding: 1rem 0.75rem;
+            cursor: pointer;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: #f8fafc; 
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        .rec-inline:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(99,102,241,0.3);
+            border-color: var(--primary);
+        }
+        @media (max-width: 768px) {
+            .score-circle { width: 110px; height: 110px; font-size: 1.5rem; }
+            .rec-line { flex-direction: column; }
+        }
     </style>
 </head>
 <body>
-    <!-- FULL HTML SAME --> 
-    <script>
-        const API_URL = '/api';
+    <div class="container py-5">
+        
+        <!-- HERO -->
+        <div class="hero-section">
+            <h1 class="display-3 fw-bold mb-4">
+                <i class="fas fa-heart me-3 text-danger"></i>
+                Cosmic Compatibility
+            </h1>
+            <p class="lead mb-0 fs-4">Advanced Astrology + Numerology Analysis</p>
+        </div>
 
-        // [ALL JS SAME except API_URL changed]
-        // full functions...
+        <!-- INPUT FORM - SIDE BY SIDE -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="input-card p-5 h-100">
+                    <div class="partner-header">
+                        <h3 class="mb-0"><i class="fas fa-mars me-2"></i>Male Details</h3>
+                    </div>
+                    <div class="p-4">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 mb-2">Full Name</label>
+                            <input type="text" class="form-control form-control-lg" id="male_name" placeholder="Enter full name" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 mb-2">Birth Date</label>
+                            <input type="date" class="form-control form-control-lg" id="male_dob" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 mb-2">Birth Place</label>
+                            <input type="text" class="form-control form-control-lg" id="male_place" placeholder="City, Country">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 mb-2">Birth Time (Optional)</label>
+                            <input type="time" class="form-control form-control-lg" id="male_time">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="input-card p-5 h-100">
+                    <div class="partner-header" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                        <h3 class="mb-0"><i class="fas fa-venus me-2"></i>Female Details</h3>
+                    </div>
+                    <div class="p-4">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 mb-2">Full Name</label>
+                            <input type="text" class="form-control form-control-lg" id="female_name" placeholder="Enter full name" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 mb-2">Birth Date</label>
+                            <input type="date" class="form-control form-control-lg" id="female_dob" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 mb-2">Birth Place</label>
+                            <input type="text" class="form-control form-control-lg" id="female_place" placeholder="City, Country">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 mb-2">Birth Time (Optional)</label>
+                            <input type="time" class="form-control form-control-lg" id="female_time">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYZE BUTTON -->
+        <div class="text-center mb-5">
+            <button id="analyzeBtn" class="btn btn-lg px-5 py-3" style="background: var(--gradient); color: white; border-radius: 50px; font-size: 1.2rem; font-weight: 600; box-shadow: 0 15px 35px rgba(99,102,241,0.4);">
+                <i class="fas fa-bolt me-3"></i>Analyze Compatibility
+            </button>
+        </div>
+
+        <!-- RESULTS - NO NUMBERS -->
+        <div id="results" style="display: none;">
+
+            <!-- MATCH COMPATIBILITY FIRST -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="partner-section">
+                        <div class="partner-header">
+                            <h3><i class="fas fa-balance-scale me-2 text-success"></i>Match Compatibility Score</h3>
+                        </div>
+                        <div id="matchResult" class="p-5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUMEROLOGY SECTIONS -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="partner-section">
+                        <div class="partner-header">
+                            <h3><i class="fas fa-hashtag me-2 text-primary"></i>Male Numerology Profile</h3>
+                        </div>
+                        <div id="maleNumerology" class="p-5"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="partner-section">
+                        <div class="partner-header" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                            <h3><i class="fas fa-hashtag me-2 text-white"></i>Female Numerology Profile</h3>
+                        </div>
+                        <div id="femaleNumerology" class="p-5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PARTNER RECOMMENDATIONS -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="partner-section">
+                        <div class="partner-header">
+                            <h3><i class="fas fa-users me-2 text-info"></i>Male Partner Recommendations</h3>
+                        </div>
+                        <div id="maleRecommendations" class="p-5"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="partner-section">
+                        <div class="partner-header" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                            <h3><i class="fas fa-users me-2 text-white"></i>Female Partner Recommendations</h3>
+                        </div>
+                        <div id="femaleRecommendations" class="p-5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('analyzeBtn').onclick = async (event) => {
+            const btn = event.target;
+            btn.innerHTML = '<i class="spinner-border spinner-border-sm me-2"></i>Analyzing...';
+            btn.disabled = true;
+
+            try {
+                const male = {
+                    name: document.getElementById('male_name').value,
+                    birth_date: document.getElementById('male_dob').value,
+                    gender: 'Male',
+                    birth_place: document.getElementById('male_place').value,
+                    birth_time: document.getElementById('male_time').value || null
+                };
+                
+                const female = {
+                    name: document.getElementById('female_name').value,
+                    birth_date: document.getElementById('female_dob').value,
+                    gender: 'Female',
+                    birth_place: document.getElementById('female_place').value,
+                    birth_time: document.getElementById('female_time').value || null
+                };
+
+                const response = await fetch('/api/combined', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ person1: male, partner: female })
+                });
+
+                if (!response.ok) throw new Error('Calculation failed');
+                
+                const data = await response.json();
+                
+                // Render results
+                renderMatch('#matchResult', data.match_result);
+                renderNumerology('#maleNumerology', data.numerology_person1, 'Male');
+                renderNumerology('#femaleNumerology', data.numerology_partner, 'Female');
+                renderRecommendations('#maleRecommendations', data.partner_recs_person1);
+                renderRecommendations('#femaleRecommendations', data.partner_recs_person2);
+
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('results').style.display = 'block';
+                
+            } catch (err) {
+                alert('Error: ' + err.message + '\\n\\nPlease check date format and try again');
+            } finally {
+                btn.innerHTML = '<i class="fas fa-bolt me-3"></i>Analyze Compatibility';
+                btn.disabled = false;
+            }
+        };
+
+        function renderMatch(container, data) {
+            const score = data.score;
+            const categoryClass = score >= 80 ? 'excellent' : score >= 60 ? 'good' : 'average';
+            document.querySelector(container).innerHTML = `
+                <div class="text-center">
+                    <h2 class="mb-4">${data.couple}</h2>
+                    <div class="score-circle ${categoryClass} mb-4">${score}%</div>
+                    <h4 class="mb-3">${data.category}</h4>
+                    <p class="lead mb-4">${data.summary}</p>
+                </div>
+            `;
+
+        }
+
+        function renderNumerology(container, data, gender) {
+            const lifePath = data?.life_path ?? '?';
+            const prediction = data?.prediction ?? 'Calculating...';
+            const destiny = data?.destiny_number ?? '?';
+            
+            document.querySelector(container).innerHTML = `
+                <div class="row text-center g-4">
+                    <div class="col">
+                        <div class="score-circle">${lifePath}</div>
+                        <h5>Life Path</h5>
+                        <p class="text-muted">${prediction}</p>
+                    </div>
+                    <div class="col">
+                        <div class="score-circle" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">${destiny}</div>
+                        <h5>Destiny Number</h5>
+                    </div>
+                </div>
+            `;
+
+        }
+
+        function renderRecommendations(container, data) {
+            console.log('Rendering recommendations:', data); // Debug
+            const topRecs = (data?.top_recommendations || data?.recommendations || []).slice(0, 8);
+            
+            if (topRecs.length === 0) {
+                document.querySelector(container).innerHTML = '<p class="text-center text-muted p-5">No recommendations available</p>';
+                return;
+            }
+            
+            const recsHtml = topRecs.map(rec => `
+                <div class="recommendation-item mb-3">
+                    <h6 class="fw-bold mb-2">${rec.suggested_name || rec.name || 'Anonymous'}</h6>
+                    <div class="score-circle" style="width: 80px; height: 80px; font-size: 1.2rem; margin: 0 auto 1rem;">${rec.life_path_match || rec.life_path || '?'}</div>
+                    <p class="mb-2"><strong>Compatibility:</strong> ${rec.compatibility || 'N/A'}%</p>
+                    <div class="text-muted small">${rec.prediction || rec.reason || rec.description || 'Great match!'}</div>
+                </div>
+            `).join('');
+            
+            document.querySelector(container).innerHTML = `
+                <div class="text-center mb-4">
+                    <h6 class="text-muted">Top ${topRecs.length} Recommendations</h6>
+                </div>
+                <div class="row g-3">${recsHtml}</div>
+            `;
+        }
+
+        function showProfile(name, lp, compat) {
+            alert('Profile: ' + name + '\\nLife Path: ' + lp + '\\nCompatibility: ' + compat + '%');
+        }
     </script>
 </body>
 </html>
